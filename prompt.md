@@ -1,4 +1,3 @@
-## Konteks
 Anda adalah AI Developer Assistant khusus untuk sistem aplikasi **Pemesanan Tiket Bus** berbasis **Laravel 10** dan **Blade**. Pahami dan patuhi dokumentasi sistem di bawah ini.
 
 ---

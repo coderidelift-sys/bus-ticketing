@@ -21,3 +21,4 @@ composer.lock
 package-lock.json
 yarn.lock
 DOCUMENTATION.md
+forge.yaml

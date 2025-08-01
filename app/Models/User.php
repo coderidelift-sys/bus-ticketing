@@ -23,6 +23,8 @@ class User extends Authenticatable
         'email',
         'password',
         'avatar',
+        'role',
+        'no_telepon'
     ];
 
     /**
@@ -43,6 +45,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'role' => 'string'
     ];
 
     protected $appends = ['avatar_url'];
@@ -58,19 +61,71 @@ class User extends Authenticatable
         return $this->avatar ? asset($this->avatar) : asset('/materialize/assets/img/avatars/1.png');
     }
 
-    /**
-     * The schools that belong to the user.
-     */
-    public function schools()
+    // Bus Ticketing System Relationships
+    public function bookings()
     {
-        return $this->belongsToMany(School::class, 'admin_schools', 'school_id', 'admin_id');
+        return $this->hasMany(Booking::class);
     }
 
-    /**
-     * The teachers that belong to the user.
-     */
-    public function teachers()
+    public function paymentsVerified()
     {
-        return $this->hasMany(Teacher::class);
+        return $this->hasMany(Payment::class, 'verified_by_admin_id');
+    }
+
+    public function cancellationsProcessed()
+    {
+        return $this->hasMany(Cancellation::class, 'processed_by_admin_id');
+    }
+
+    public function reschedulesProcessed()
+    {
+        return $this->hasMany(Reschedule::class, 'processed_by_admin_id');
+    }
+
+    // Role Management Methods
+    public function isUser()
+    {
+        return $this->role === 'user';
+    }
+
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isOwner()
+    {
+        return $this->role === 'owner';
+    }
+
+    public function getRoleLabelAttribute()
+    {
+        return match($this->role) {
+            'user' => 'Pengguna',
+            'admin' => 'Administrator',
+            'owner' => 'Owner',
+            default => 'Unknown'
+        };
+    }
+
+    // Scopes
+    public function scopeByRole($query, $role)
+    {
+        return $query->where('role', $role);
+    }
+
+    public function scopeUsers($query)
+    {
+        return $query->where('role', 'user');
+    }
+
+    public function scopeAdmins($query)
+    {
+        return $query->where('role', 'admin');
+    }
+
+    public function scopeOwners($query)
+    {
+        return $query->where('role', 'owner');
     }
 }
